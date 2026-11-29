@@ -487,7 +487,7 @@ de la preuve peuvent servir d'indicateur de difficulté ; à trancher à la phas
 
 ---
 
-## Avancement (24 au 28 novembre 2026)
+## Avancement (24 au 29 novembre 2026)
 
 Implémenté (branche `claude/neural-network-strategy-081200`) : phases 0 à 3 et l'outillage de la
 phase 4 ; mode d'emploi dans `tools/nn/README.md`, « Valeurs exactes et réseau v3 ». Ajoutés le
@@ -659,15 +659,58 @@ Match contre gen 29 (200 parties toutes les 5 générations, 64 simulations chac
   positions.
 - **Non mis dans l'appli.**
 
+### Auto-jeu v3, génération 190 à 250 (nuit du 28 au 29 novembre, 11 h 20)
+
+But : rattraper gen 29 au budget de jeu de l'appli (512 simulations) sans perdre la précision du
+réseau seul. Plusieurs réglages changés à la fois (on visait le résultat, pas l'attribution) :
+recherche d'auto-jeu jusqu'à 4 096 simulations (2 048 avant), cible de politique gardée à partir de
+512 (256), parties entamées 25 % (35 %), exemples difficiles 3 % des lots (10 %), politique répartie
+sur les coups gagnants 0,25 (0,5), 6 passages sur les données fraîches (4), lr 5e-5 (2e-5). Match
+contre gen 29 toutes les 10 générations, 200 parties à **512 simulations** chacun : la colonne
+`elo_score` de `metrics.csv` n'est plus comparable aux générations précédentes à partir de 190.
+Copie de la course avant reprise : `runs/v3/selfplay_gen189`.
+
+| Banc | gen 29 | v3 gen 189 | v3 gen 250 |
+|---|---|---|---|
+| Réseau seul : erreur de valeur | 8,1 % | 4,2 % | **4,1 %** |
+| — famille A / B / C | **6,1** / 11,8 / 2,9 % | 7,0 / 0,8 / 2,5 % | 6,9 / **0,7** / 2,9 % |
+| — plis 8–11 | 15,5 % | 3,9 % | **3,8 %** |
+| Réseau seul : v(t)+v(t+1) | **+0,012** | +0,093 | +0,071 |
+| 64 simulations : erreur de valeur | **1,8 %** | 2,3 % | 1,9 % |
+| — famille A | **3,3 %** | 4,2 % | 3,5 % |
+| — temps par position (PC) | 204 ms | 138 ms | **145 ms** |
+| 256 simulations + solveur à la racine : erreur | **1,3 %** | 1,8 % | 1,6 % |
+| — famille A ; prouvées | **2,5 %** ; 41,4 % | 3,3 % ; 41,3 % | 2,8 % ; 41,4 % |
+
+Matchs contre gen 29 à 512 simulations, 200 parties sur ouvertures aléatoires :
+
+| Réseau | Score | Ouvertures |
+|---|---|---|
+| gen 189 (avant la nuit) | 0,463 | graine 20261128 |
+| gen 190, 200, …, 250 (dans la boucle) | 0,495 ; 0,500 ; 0,495 ; 0,515 ; 0,512 ; 0,505 ; 0,495 | graine 20261011 |
+| gen 250 | 0,488 | graine 20261128 (mêmes que gen 189) |
+
+- **À 512 simulations, v3 joue à égalité avec gen 29** : 0,501 en moyenne sur les 1 600 parties de
+  la nuit (écart-type ≈ 0,012, soit ≈ 8 Elo). L'écart de −34 Elo mesuré à 64
+  simulations se referme presque entièrement au budget de l'appli, sans doute dès gen 189 : gen 190
+  fait déjà 0,495, et 0,463 contre 0,488 sur les mêmes ouvertures est dans le bruit (≈ 0,03).
+- Pas de tendance au cours de la nuit : le match reste entre 0,495 et 0,515 de la génération 190 à 250.
+- Le banc avec recherche s'est un peu rapproché de gen 29 (64 simulations : 1,9 % contre 2,3 % ;
+  solveur à la racine : 1,6 % contre 1,8 %), la famille A surtout, sans le rejoindre. Le réseau seul
+  garde son avance (4,1 % contre 8,1 %) et devient un peu moins optimiste (+0,071 contre +0,093).
+- v3 est ≈ 30 % plus rapide par position sur PC (145 ms contre 204 ms à 64 simulations).
+- **Non mis dans l'appli** : égalité en match et banc avec recherche encore un peu moins bon ; la règle
+  demande de battre gen 29 sur les deux.
+
 ### Suite (créneaux suivants)
 
-1. Trouver ce qui bride la recherche en continuant la course un réglage à la fois, ≈ 30 générations
-   (5 h) chacun, et en suivant `elo_score` dans `metrics.csv` (les options de la ligne de commande
-   remplacent celles de `config.json`) : `v3_selfplay.bat --hard-frac 0`, puis
-   `--hard-frac 0 --win-spread 0`, puis `--human-share 0.15`. Garder le réglage qui fait remonter le
-   match au-dessus de 0,47 ; copier `runs/v3/selfplay` avant pour pouvoir revenir en arrière.
+1. Décider de l'usage de v3 : force égale à gen 29 au budget de jeu, bien meilleur seul et plus
+   rapide. Options : v3 pour la revue et l'analyse rapide (réseau seul ou peu de simulations) et
+   gen 29 pour le jeu, ou v3 partout après une mesure à temps égal sur téléphone (un match à temps
+   égal plutôt qu'à simulations égales lui donnerait ≈ 30 % de simulations en plus).
 2. Ajouter au banc une famille A' tirée de parties d'auto-jeu v3, pour ne plus juger sur les seules
    parties de gen 29.
-3. Si aucun réglage ne passe gen 29 : garder v3 pour l'analyse rapide (réseau seul, peu de
-   simulations) et gen 29 pour le jeu, après une mesure à temps égal sur téléphone.
+3. Pour dépasser gen 29 : les réglages de la nuit ont plafonné aussitôt ; essayer `--hard-frac 0`
+   puis `--human-share 0.15` un à un (≈ 30 générations chacun), en suivant `elo_score` à 512
+   simulations, après avoir copié `runs/v3/selfplay`.
 4. Toujours possibles : ré-étiqueter `runs/big` gen 0–107, ablation longue du contexte global, § 5.7.
