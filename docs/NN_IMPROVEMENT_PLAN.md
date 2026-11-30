@@ -487,7 +487,7 @@ de la preuve peuvent servir d'indicateur de difficulté ; à trancher à la phas
 
 ---
 
-## Avancement (24 au 29 novembre 2026)
+## Avancement (24 au 30 novembre 2026)
 
 Implémenté (branche `claude/neural-network-strategy-081200`) : phases 0 à 3 et l'outillage de la
 phase 4 ; mode d'emploi dans `tools/nn/README.md`, « Valeurs exactes et réseau v3 ». Ajoutés le
@@ -702,6 +702,44 @@ Matchs contre gen 29 à 512 simulations, 200 parties sur ouvertures aléatoires 
 - **Non mis dans l'appli** : égalité en match et banc avec recherche encore un peu moins bon ; la règle
   demande de battre gen 29 sur les deux.
 
+### Auto-jeu v3, génération 251 à 354 (29 – 30 novembre, 19 h)
+
+Un réglage changé par phase, chaque phase repartant de la précédente ; match contre gen 29 toutes
+les 5 générations (200 parties, 512 simulations, ouvertures de la graine 20261011) ; retour
+automatique à la copie d'avant la phase si sa moyenne tombe 0,02 sous la référence (0,502, nuit
+précédente). Aucune phase n'a été rejetée.
+
+| Phase | Générations | Changement | Matchs | Moyenne |
+|---|---|---|---|---|
+| 1 | 251 – 288 | exemples difficiles 3 % → 0 | 0,482 – 0,517 | 0,501 |
+| 2 | 289 – 323 | parties entamées 25 % → 15 % | 0,500 – 0,530 | **0,516** |
+| 3 | 324 – 354 | politique répartie sur les coups gagnants 0,25 → 0 | 0,495 – 0,535 | 0,508 |
+
+Contrôle sur 400 parties (graine 20261128, mêmes ouvertures pour les trois, écart-type ≈ 0,024) :
+gen 250 0,483, gen 320 0,495, gen 354 0,480.
+
+| Banc | gen 29 | v3 gen 250 | v3 gen 354 |
+|---|---|---|---|
+| Réseau seul : erreur de valeur | 8,1 % | **4,1 %** | 4,2 % |
+| — famille A / B / C | **6,1** / 11,8 / 2,9 % | 6,9 / **0,7** / 2,9 % | 7,0 / 0,8 / **2,5** % |
+| 64 simulations : erreur de valeur | **1,8 %** | 1,9 % | 2,1 % |
+| 256 simulations + solveur à la racine : erreur | **1,3 %** | 1,6 % | 1,6 % |
+
+(Les temps du banc de gen 354 sont ≈ 60 % plus longs que ceux de gen 250 : machine chargée pendant la
+mesure, pas comparables.)
+
+- **Rien n'a bougé** : les trois réglages laissent v3 à égalité avec gen 29 au budget de jeu (0,508 en
+  moyenne sur les 4 000 parties de la boucle, 0,48 – 0,50 sur l'autre jeu d'ouvertures). Les parties
+  entamées à 15 % font peut-être un peu mieux (+0,014 dans la boucle, +0,012 de gen 250 à gen 320 au
+  contrôle), mais c'est dans le bruit.
+- Le banc ne bouge pas non plus. Les réglages d'auto-jeu ne sont plus le levier : v3 64 × 10 semble à
+  son plafond, au niveau de gen 29.
+- Écart entre les deux jeux d'ouvertures (≈ 0,51 contre ≈ 0,49) : à garder en tête, un seul jeu
+  d'ouvertures ne suffit pas pour trancher à ±0,02.
+- **Non mis dans l'appli.** Réglages finaux dans `runs/v3/selfplay/config.json` (exemples difficiles
+  0, parties entamées 0,15, politique répartie 0) ; copies avant chaque phase dans
+  `runs/v3/selfplay_before_*`.
+
 ### Suite (créneaux suivants)
 
 1. Décider de l'usage de v3 : force égale à gen 29 au budget de jeu, bien meilleur seul et plus
@@ -710,7 +748,7 @@ Matchs contre gen 29 à 512 simulations, 200 parties sur ouvertures aléatoires 
    égal plutôt qu'à simulations égales lui donnerait ≈ 30 % de simulations en plus).
 2. Ajouter au banc une famille A' tirée de parties d'auto-jeu v3, pour ne plus juger sur les seules
    parties de gen 29.
-3. Pour dépasser gen 29 : les réglages de la nuit ont plafonné aussitôt ; essayer `--hard-frac 0`
-   puis `--human-share 0.15` un à un (≈ 30 générations chacun), en suivant `elo_score` à 512
-   simulations, après avoir copié `runs/v3/selfplay`.
-4. Toujours possibles : ré-étiqueter `runs/big` gen 0–107, ablation longue du contexte global, § 5.7.
+3. Pour dépasser gen 29, l'auto-jeu seul ne suffit plus (nuits du 28 et du 29 novembre) : il faut
+   un réseau plus grand (par exemple 96 × 12, en vérifiant le temps sur téléphone), distillé depuis
+   v3 puis repris en auto-jeu, ou le contexte global (ablation longue).
+4. Toujours possibles : ré-étiqueter `runs/big` gen 0–107, § 5.7.
