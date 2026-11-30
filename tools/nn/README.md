@@ -15,7 +15,8 @@ coups, analyse en continu de la position affichée, variantes, plateau vide). Le
 | `engine/.../engine/puzzle/` | `WinSolver` (gain forcé exact en N coups), `Puzzle` (format, arbre des solutions), `PuzzleAttempt` |
 | `selfplay/` | outil JVM : `selfplay`, `arena`, `vslegacy`, `bench`, `match`, `puzzles` |
 | `tools/nn/` | Python/PyTorch : `model.py` (référence du réseau), `train.py`, `loop.py` (boucle de générations), `pretrain.py`, `autotrain.py`, `export.py`, `data.py`, `qubic.py` |
-| `app/src/main/res/raw/tetrano_nn.bin` | le modèle embarqué (~390 Ko) |
+| `app/src/main/res/raw/tetrano_nn.bin` | le modèle du niveau 101 et de l'analyse (v2, gen 29, 1,1 Mo) |
+| `app/src/main/res/raw/tetrano_nn_review.bin` | le modèle de la revue de partie (v3, gen 250 de `runs/v3/selfplay`, 1,3 Mo) |
 
 Réseau : passage de messages cases ↔ lignes (76 lignes, 64 cases), poids partagés ⇒ invariant par
 les 192 automorphismes du plateau ; sorties = un logit par case + P(victoire/nul/défaite) du joueur
@@ -263,6 +264,8 @@ Le réseau affiné fait jeu égal avec gen 364 (196,5 / 400, 256 simulations) ; 
 d'auto-jeu (gen 0-29, 15 000 parties), gen 29 aussi (395 / 800, 512 simulations) : pas plus fort au
 jeu, mais il ne se trompe presque plus sur les positions décidées. C'est le réseau du niveau 101
 depuis la version 5.1 (`app/src/main/res/raw/tetrano_nn.bin`).
+La revue de partie utilise le réseau v3 (`tetrano_nn_review.bin`, voir plus bas) : même force au
+jeu, mais il juge bien mieux une position seul.
 
 Toute la chaîne, reprise étape par étape : `bash proven_night.sh` depuis le `tools/nn` qui contient
 `runs/` (variable `STOP` : heure d'arrêt de l'auto-jeu).

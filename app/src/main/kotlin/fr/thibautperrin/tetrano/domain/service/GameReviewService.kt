@@ -16,7 +16,7 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /**
- * Analyses a game with the level-101 network: see [GameReview]. Each
+ * Analyses a game with the review network ([NeuralNets.reviewNet]): see [GameReview]. Each
  * [session] evaluates the positions of a game quickly, then judges its
  * moves, possibly again later with deeper evaluations of some positions.
  *
@@ -37,7 +37,7 @@ class GameReviewService @Inject constructor(
         private var review: GameReview? = null
 
         private fun review(): GameReview = review ?: GameReview(
-            neuralNets.net,
+            neuralNets.reviewNet,
             simulations = MAX_SIMULATIONS_PER_POSITION,
             adaptive = true,
             solveBudget = SOLVE_BUDGET,

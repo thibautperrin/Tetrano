@@ -742,10 +742,10 @@ mesure, pas comparables.)
 
 ### Suite (créneaux suivants)
 
-1. Décider de l'usage de v3 : force égale à gen 29 au budget de jeu, bien meilleur seul et plus
-   rapide. Options : v3 pour la revue et l'analyse rapide (réseau seul ou peu de simulations) et
-   gen 29 pour le jeu, ou v3 partout après une mesure à temps égal sur téléphone (un match à temps
-   égal plutôt qu'à simulations égales lui donnerait ≈ 30 % de simulations en plus).
+1. Fait le 30 novembre : v3 gen 250 est le réseau de la revue de partie
+   (`res/raw/tetrano_nn_review.bin`) ; gen 29 garde le niveau 101 et l'analyse. Reste possible : v3
+   partout après une mesure à temps égal sur téléphone (un match à temps égal plutôt qu'à
+   simulations égales lui donnerait ≈ 30 % de simulations en plus).
 2. Ajouter au banc une famille A' tirée de parties d'auto-jeu v3, pour ne plus juger sur les seules
    parties de gen 29.
 3. Pour dépasser gen 29, l'auto-jeu seul ne suffit plus (nuits du 28 et du 29 novembre) : il faut
